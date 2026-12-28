@@ -477,7 +477,7 @@ function newJob() {
   prob.innerHTML = j.prob; front.innerHTML = j.front || '';
   $('cap').textContent = j.say + '\n누가 도와줄까?';
   slots(shuffle([job, ...shuffle(KEYS.filter(k => k !== job && !(CLASH[job] || []).includes(k))).slice(0, opt.num - 1)]));
-  if (!calm.matches) world.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'ease-out' });
+  if (!calm.matches) world.animate([{ transform: 'translateY(-10px)' }, { transform: 'none' }], { duration: 400, easing: 'ease-out' });
   busy = false; touched = performance.now();
   sound(SAD, true); say2();
 }

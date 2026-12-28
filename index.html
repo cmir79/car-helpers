@@ -17,9 +17,9 @@
 html,body{touch-action:manipulation;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#8fd6f5}
 body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink)}
 /* --H: 실제로 보이는 높이(아이폰의 100vh 는 주소창까지 친 높이라 그림이 위로 넘친다). --w: 상황 그림의 폭. 그림은 400x260 이고 아래 48 이 도로다. --tray: 자동차를 고르는 아래쪽 높이 */
-#stage{--tray:calc(var(--H,100vh) * .36);--w:min(100vw,calc((var(--H,100vh) - var(--tray)) * 1.38));position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{--tray:calc(var(--H,100vh) * .3);--w:min(100vw,calc((var(--H,100vh) - var(--tray)) * 1.38));position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #stage svg{display:block}
-@media(orientation:portrait){#stage{--tray:calc(var(--H,100vh) * .5)}}
+@media(orientation:portrait){#stage[data-n="3"],#stage[data-n="4"]{--tray:calc(var(--H,100vh) * .38)}}
 .sky{position:absolute;inset:0;transition:opacity 1.5s;opacity:0}
 .s0{background:linear-gradient(#7accf2,#dff5ff 60%)}.s1{background:linear-gradient(#ff9f7a,#ffe2b0 60%)}.s2{background:linear-gradient(#a9bfd6,#eef4fa 60%)}
 [data-sky="0"] .s0,[data-sky="1"] .s1,[data-sky="2"] .s2{opacity:1}
@@ -42,9 +42,9 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
 .slot.gone{opacity:.25}
 .slot{height:calc(var(--tray) - 9vmin);aspect-ratio:1.55;max-width:calc((100vw - 14vmin) / var(--n))}
 @media(orientation:portrait){
-  .slot{height:calc((var(--tray) - 11vmin) / 2);max-width:none}
-  [data-n="3"] .slot,[data-n="4"] .slot{height:min((var(--tray) - 11vmin) / 2,28vw)}
-  [data-n="1"] .slot{height:min(var(--tray) - 14vmin,54vw)}
+  .slot{height:min(var(--tray) - 12vmin,28vw);max-width:none}
+  [data-n="3"] .slot,[data-n="4"] .slot{height:min((var(--tray) - 11vmin) / 2,25vw)}
+  [data-n="1"] .slot{height:min(var(--tray) - 12vmin,46vw)}
 }
 
 /* 움직임 */
@@ -72,6 +72,8 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
 .flake{animation:fall 5s linear infinite}
 @keyframes fall{from{transform:translateY(-190px)}to{transform:translateY(150px)}}
 
+/* 풍선은 그림 쪽에만 나온다 */
+#stage #air{position:absolute;inset:0 0 var(--tray);overflow:hidden;pointer-events:none}
 .bit,.balloon{position:absolute;left:0;top:0;pointer-events:none}
 .bit{width:9vmin;height:9vmin;margin:-4.5vmin}
 .balloon{pointer-events:auto;width:19vmin;height:26vmin;top:auto;bottom:-28vmin}
@@ -162,7 +164,7 @@ const CARS = {
   police: { n: '경찰차', svg: beacon(74, 25, '#ff5f52') + beacon(94, 25) + '<path d="M8 98V74q0-12 14-14l24-4 16-18q4-4 10-4h50q8 0 14 6l20 20 24 4q14 2 14 14v20z" fill="#fff"/><path d="M8 80h186v18H8z" fill="#2f6fd0"/><path d="M58 58l12-14h28v14zM104 44h16q5 0 9 4l10 10h-35z" fill="#cfeefb"/>' + '<path d="M96 66l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd23f"/><path d="M188 72h8v8h-8z" fill="#ffe07a"/><g transform="translate(0 0)">' + peep(166, 68) + '</g>' + wheel(46) + wheel(152) },
   snow: { n: '제설차', svg: beacon(134, 23, '#ffb02e') + '<path d="M8 50h108l-8 40H16q-8 0-8-8z" fill="#3aa7a0"/><path d="M8 76h103l-3 22H16q-8 0-8-8z" fill="#2b8882"/><path d="M18 50q12-20 30-12 14-14 32 0 18-6 26 12z" fill="#fff"/><g transform="translate(-14 0)">' + cab('#ff9a3d', '#e27a1f') + '</g><path d="M178 66q18 8 20 48h-14q-14-20-6-48z" fill="#c7d0da"/><path d="M178 66q8 24 6 48h14q-2-40-20-48z" fill="#97a3b3"/><path d="M166 90h16" stroke="#5d6675" stroke-width="7"/>' + wheel(40) + wheel(88) + wheel(146) },
   lift: { n: '지게차', svg: '<path d="M14 60h92v40H22q-8 0-8-8z" fill="#ff8a3d"/><path d="M14 84h92v16H22q-8 0-8-8z" fill="#e06f22"/><path d="M8 54h30v40H16q-8 0-8-8z" fill="#39404f"/><path d="M42 62l8-44h46l10 44z" fill="#cfeefb" stroke="#39404f" stroke-width="6" stroke-linejoin="round"/>' + peep(68, 40) + '<path d="M122 10h8v96h-8zM138 10h8v96h-8z" fill="#5d6675"/><path d="M120 8h28v7h-28zM120 54h28v6h-28z" fill="#7d8797"/><g class="forks"><path d="M132 66h9v38h-9zM132 97h62v7h-62z" fill="#aab5c4"/></g>' + wheel(38) + wheel(100) },
-  crane: { n: '크레인', svg: '<path d="M8 74h122v24H16q-8 0-8-8z" fill="#5a6f9a"/><path d="M34 46h44q6 0 6 6v24H28V52q0-6 6-6z" fill="#4a90e2"/><g class="boom"><path d="M50 62L182 10" stroke="#ffc22e" stroke-width="15" stroke-linecap="round"/><path d="M64 57l12-6 6 1 10-9 7 1 10-9 7 1 10-8 7 0 10-8 7 0 10-7" fill="none" stroke="#c98a12" stroke-width="3"/><path d="M182 10v26" stroke="#39404f" stroke-width="4"/><path d="M182 36q-9 7 0 12 9-1 7-8" fill="none" stroke="#39404f" stroke-width="5" stroke-linecap="round"/></g>' + cab('#6aa8f0', '#3f7fd0') + wheel(34) + wheel(78) + wheel(160) },
+  crane: { n: '크레인', svg: '<path d="M8 74h122v24H16q-8 0-8-8z" fill="#5a6f9a"/><path d="M34 46h44q6 0 6 6v24H28V52q0-6 6-6z" fill="#4a90e2"/><g class="boom"><path class="reach" d="M50 62L182 10" stroke="#ffd968" stroke-width="10" stroke-linecap="round"/><path class="reach2" d="M50 62L182 10" stroke="#c98a12" stroke-width="2.500"/><path d="M50 62L182 10" stroke="#ffc22e" stroke-width="15" stroke-linecap="round"/><path d="M64 57l12-6 6 1 10-9 7 1 10-9 7 1 10-8 7 0 10-8 7 0 10-7" fill="none" stroke="#c98a12" stroke-width="3"/></g><path class="cable" d="M182 10v26" stroke="#39404f" stroke-width="4"/><path class="hook" transform="translate(182 36)" d="M0 0q-9 7 0 12 9-1 7-8" fill="none" stroke="#39404f" stroke-width="5" stroke-linecap="round"/>' + cab('#6aa8f0', '#3f7fd0') + wheel(34) + wheel(78) + wheel(160) },
   dump: { n: '덤프트럭', svg: '<path d="M10 80h122v18H18q-8 0-8-8z" fill="#5d6675"/><g class="bed"><g class="cargo"><path d="M22 42q18-24 42-14 20-14 44 14z" fill="#f0d28a"/></g><path d="M4 40h120l-8 42H20z" fill="#ffc22e"/><path d="M4 40h120l-2 9H7z" fill="#ffdc7a"/><path d="M36 52l4 26M64 52v26M92 52l-4 26" stroke="#e09b1a" stroke-width="5"/></g>' + cab('#ffc93c', '#e79d14') + wheel(40) + wheel(84) + wheel(160) },
   mix: { n: '레미콘', svg: '<path d="M10 80h122v18H18q-8 0-8-8z" fill="#5d6675"/><path d="M22 40L2 78h9l22-30z" fill="#97a3b3"/><g transform="rotate(-9 74 54)"><path d="M18 54q0-14 14-20 40-16 72-2 22 10 22 22t-22 22q-32 14-72-2-14-6-14-20z" fill="#f3f6fa"/><g class="stripe" fill="none" stroke="#ff6fa0" stroke-width="9"><path d="M42 31q14 22 2 46M70 26q16 28 2 57M98 30q14 24 2 49"/></g></g>' + cab('#ff8db4', '#e8608f') + wheel(40) + wheel(84) + wheel(160) }
 };
@@ -184,7 +186,7 @@ const puff = (x, y, r, t) => `<circle class="puff" cx="${x}" cy="${y}" r="${r}" 
 /* 슬픈 얼굴과 웃는 얼굴을 겹쳐 두고 #world 의 cheer 로 바꾼다 */
 const both = (kind, x, y, k, mood = 'sad') => `<g class="sad">${pal(kind, x, y, k, mood)}</g><g class="glad">${pal(kind, x, y, k)}</g>`;
 /* 친구들은 자동차보다 작게: 발끝(x, y)은 그대로 두고 줄인다 */
-const SMALL = .64;
+const SMALL = .64, BIG = 1.15;
 const small = (x, y, html, k = SMALL) => `<g transform="translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})">${html}</g>`;
 /* 튀는 물방울, 흙, 모래 */
 const spray = (cls, x, y, c, n = 4) => `<g class="${cls}" fill="${c}">${Array.from({ length: n }, (_, i) => `<circle class="dirt" style="--x:${(i - (n - 1) / 2) * 24}px;animation-delay:-${i * .17}s" cx="${x + (i - (n - 1) / 2) * 6}" cy="${y}" r="${7 - i % 3}"/>`).join('')}</g>`;
@@ -205,19 +207,20 @@ const hops = (t, n, h) => t <= 0 || t >= 1 ? 0 : -Math.abs(Math.sin(t * Math.PI 
 const about = (x, y, t) => `translate(${x} ${y}) ${t} translate(${-x} ${-y})`;
 const cheer = on => world.classList.toggle('cheer', on);
 
-/* say: 자막, prob: 차 뒤의 그림(물건은 모두 여기에 두어 지나가는 차를 가리지 않는다), front: 차 앞의 그림(물줄기, 모래, 눈발처럼 일할 때만 나오는 것), stop: 차가 서는 곳, ms: 해결에 걸리는 시간,
+/* say: 자막, prob: 차 뒤의 그림(물건은 모두 여기에 두어 지나가는 차를 가리지 않는다), front: 차 앞의 그림(물줄기, 모래, 눈발처럼 일할 때만 나오는 것), stop: 차가 서는 곳, ax: 차에서 물건과 닿는 곳(없으면 50), ms: 해결에 걸리는 시간,
    act(p): 해결되는 모습. act(0) 이 문제가 있는 모습이고 act(1) 이 다 해결된 모습이다. go 가 붙은 것은 차와 같이 떠난다 */
 /* 정답과 헷갈릴 만한 차는 같은 문제에 내지 않는다 */
 const CLASH = { garb: ['dump'], dump: ['dig', 'garb', 'mix'], dig: ['dump', 'crane', 'mix'], mix: ['dump', 'dig'], crane: ['lift', 'dig', 'tow'], lift: ['crane', 'dump', 'dig', 'garb'], tow: ['crane'], snow: ['dig', 'dump'], amb: ['police'], police: ['amb', 'bus'], bus: ['police'] };
 const JOBS = {
   fire: { say: '불이 났어요!', ms: 6400,
     prob: '<path d="M226 212V112h160v100z" fill="#ffc973" stroke="#7d4022" stroke-width="4" stroke-linejoin="round"/><path d="M344 112h40v98h-40z" fill="#efab4c"/><path d="M210 120L306 46l96 74-10 10-86-66-86 66z" fill="#8f3a22"/><path d="M226 118l80-62 80 62z" fill="#c4532f"/><path d="M288 212v-50q0-4 4-4h30q4 0 4 4v50z" fill="#8a5a34"/><circle cx="318" cy="188" r="3" fill="#ffd23f"/><path d="M240 132h32v30h-32zM340 132h32v30h-32z" fill="#cfeefb" stroke="#fff" stroke-width="5"/><g class="good">' + heart(256, 146, .9) + heart(356, 146, .9) + heart(306, 30, 1.4) + '</g><g class="smoke">' + puff(290, 40, 12, .2) + puff(320, 34, 15, 1) + puff(346, 44, 11, 1.7) + '</g>' + FLAMES.map((f, i) => `<g class="fire${i}">${flame(...f)}</g><g class="steam${i}" fill="#fff"><circle cx="${f[0] - 9}" cy="${f[1] - 14}" r="11"/><circle cx="${f[0] + 8}" cy="${f[1] - 20}" r="13"/><circle cx="${f[0]}" cy="${f[1] - 34}" r="9"/></g>`).join(''),
-    front: '<g class="hose"><path class="jet water" fill="none" stroke="#5cc4f5" stroke-width="13" stroke-linecap="round"/><path class="jet2 water" fill="none" stroke="#c9eefc" stroke-width="5" stroke-linecap="round"/><g class="splash">' + spray('drops', 0, 0, '#5cc4f5', 5) + '</g><path d="M118 154h10v10h-10z" fill="#5d6675"/><path d="M110 152l30-12 5 11-30 12z" fill="#7d8797"/></g>',
+    front: '<g class="hose"><path class="jet water" fill="none" stroke="#5cc4f5" stroke-width="13" stroke-linecap="round"/><path class="jet2 water" fill="none" stroke="#c9eefc" stroke-width="5" stroke-linecap="round"/><g class="splash">' + spray('drops', 0, 0, '#5cc4f5', 5) + '</g><g class="gun"><path d="M-8-7h30v14H-8z" fill="#7d8797"/><path d="M20-9h9v18h-9z" fill="#5d6675"/></g><path d="M116 152q0-14 12-14t12 14z" fill="#39404f"/></g>',
     act(p) {
       /* 불 하나에 한 구간씩: 물줄기가 옮겨 가고, 맞은 불은 줄어들다 김을 내며 꺼진다 */
       const A = .1, W = .2, i = Math.min(3, Math.max(0, Math.floor((p - A) / W))), to = FLAMES[i], from = i ? FLAMES[i - 1] : to, m = i ? seg(p, A + i * W, A + i * W + .05) : 1, g = seg(p, 0, A);
-      const S = [143, 145], x = mix(S[0], mix(from[0], to[0], m), g), y = mix(S[1], mix(from[1], to[1], m) - 12, g), d = `M${S} Q${mix(S[0], x, .5).toFixed(1)} ${(Math.min(S[1], y) - 46 * g).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
-      line('jet', d); line('jet2', d); put('splash', x, y); fade('splash', g > .9 ? 1 : 0); fade('hose', p > 0 && p < .92 ? 1 : 0);
+      const P = [128, 141], tx = mix(from[0], to[0], m), ty = mix(from[1], to[1], m) - 12, C = [mix(P[0], tx, .5), Math.min(P[1], ty) - 46], turn = Math.atan2(C[1] - P[1], C[0] - P[0]), S = [P[0] + 29 * Math.cos(turn), P[1] + 29 * Math.sin(turn)];
+      const x = mix(S[0], tx, g), y = mix(S[1], ty, g), n1 = n => n.toFixed(1), d = `M${S.map(n1)} Q${n1(mix(S[0], C[0], g))} ${n1(mix(S[1], C[1], g))} ${n1(x)} ${n1(y)}`;
+      put('gun', ...P, `rotate(${(turn * 180 / Math.PI).toFixed(1)})`); line('jet', d); line('jet2', d); put('splash', x, y); fade('splash', g > .9 ? 1 : 0); fade('hose', p > 0 && p < .92 ? 1 : 0);
       FLAMES.forEach(([fx, fy], n) => {
         const a = A + n * W + .03, t = lin(p, a, a + W - .03), k = t >= 1 ? 0 : (1 - t * .92) * (1 + .1 * Math.sin(p * 160 + n)), s = lin(p, a + .06, a + W + .06);
         put('fire' + n, 0, 0, about(fx, fy, `scale(${k.toFixed(3)})`));
@@ -239,14 +242,14 @@ const JOBS = {
       let bump = 0;
       BAGS.forEach(([x, y], i) => {
         const a = .02 + i * .125, t = lin(p, a, a + .17), k = mix(1, .55, t), after = lin(p, a + .17, a + .23);
-        put('bag' + i, (26 - x) * t, (196 - y) * t - Math.sin(t * Math.PI) * 96, about(x, y - 22, `rotate(${(-300 * t).toFixed(1)}) scale(${k.toFixed(3)})`)); fade('bag' + i, t >= 1 ? 0 : 1);
+        put('bag' + i, (16 - x) * t, (188 - y) * t - Math.sin(t * Math.PI) * 96, about(x, y - 22, `rotate(${(-300 * t).toFixed(1)}) scale(${k.toFixed(3)})`)); fade('bag' + i, t >= 1 ? 0 : 1);
         if (after > 0 && after < 1) bump = Math.sin(after * Math.PI);
       });
       put('me', 0, 4 * bump, about(100, 247, `scale(${1 + .02 * bump} ${1 - .05 * bump})`));
       fade('stink', 1 - lin(p, .3, .75)); cheer(p > .82); put('cat', 0, hops(lin(p, .84, 1), 2, 14));
       [240, 276, 312].forEach((x, i) => put('flower' + i, 0, 0, about(x, 212, `scale(${seg(p, .8 + i * .04, .92 + i * .04).toFixed(3)})`)));
     } },
-  dig: { say: '땅을 파야 해요!', ms: 7000, stop: 46,
+  dig: { say: '땅을 파야 해요!', ms: 7000, stop: 34, ax: 100,
     prob: '<ellipse cx="274" cy="212" rx="50" ry="10" fill="#b98556"/><ellipse class="ring" cx="274" cy="212" rx="50" ry="10" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="9 7"/><g class="hole"><ellipse cx="274" cy="212" rx="42" ry="9" fill="#5a3820"/></g><g class="heap"><path d="M212 214q8-24 24-20 14-6 18 20z" fill="#a5714a"/></g><g class="tree"><path d="M266 204V130h16v74z" fill="#8a5a34"/><circle cx="274" cy="104" r="36" fill="#63b356"/><circle cx="250" cy="124" r="22" fill="#74c466"/><circle cx="300" cy="122" r="23" fill="#549f48"/><g fill="#ff5f52"><circle cx="258" cy="96" r="6"/><circle cx="291" cy="106" r="6"/><circle cx="275" cy="128" r="6"/></g><g class="root"><path d="M254 190h40l-5 24h-30z" fill="#d7b98a"/><path d="M254 190h40l-1 7h-38z" fill="#b99562"/></g></g><g class="mound"><path d="M230 218q14-22 32-14 14-10 28 0 18-6 30 14z" fill="#a5714a"/></g><g class="good">' + heart(236, 76, 1.2) + heart(320, 70, 1.3) + '</g>',
     front: spray('soil', 262, 204, '#a5714a', 5),
     act(p) {
@@ -260,14 +263,14 @@ const JOBS = {
       put('tree', mix(84, 0, t), mix(0, 8, t) - Math.sin(t * Math.PI) * 46, about(274, 212, `rotate(${(Math.sin(wig * Math.PI * 4) * 4 * (1 - wig)).toFixed(2)})`)); fade('root', 1 - lin(p, .78, .82));
       put('mound', 0, 0, about(274, 218, `scale(${mix(.5, 1, seg(p, .78, .9)).toFixed(3)} ${seg(p, .78, .9).toFixed(3)})`));
     } },
-  tow: { say: '자동차가 고장 났어요!', ms: 6000, stop: 176,
-    prob: '<g class="go"><path class="rope" fill="none" stroke="#39404f" stroke-width="5" stroke-linecap="round"/><g class="pink"><g transform="translate(-6 118)"><path d="M10 92V72q0-10 12-12l18-4 16-16q4-4 10-4h36q8 0 12 6l12 16 18 4q12 2 12 12v18z" fill="#ff9ec2"/><path d="M10 80h146v12H10z" fill="#e67fa7"/><path d="M54 58l10-12h16v12zM86 46h14q4 0 6 4l6 8H86z" fill="#cfeefb"/>' + wheel(40, 15, 92) + wheel(126, 15, 92) + '<g class="sad"><circle cx="122" cy="68" r="4" fill="#2d3448"/><circle cx="140" cy="68" r="4" fill="#2d3448"/><path d="M125 80q6-6 12 0" fill="none" stroke="#2d3448" stroke-width="3" stroke-linecap="round"/><path class="tear" d="M146 72q-5 8 0 9 5-1 0-9z" fill="#5aa9e6"/></g><g class="glad"><path d="M117 68q5-6 10 0M135 68q5-6 10 0M125 76q6 7 12 0" fill="none" stroke="#2d3448" stroke-width="3" stroke-linecap="round"/></g></g></g><g class="smoke">' + puff(114, 160, 10, .1) + puff(130, 158, 12, .9) + puff(122, 154, 11, 1.7) + '</g></g><g class="good">' + heart(84, 122, 1.2) + heart(124, 134, 1) + '</g>',
+  tow: { say: '자동차가 고장 났어요!', ms: 6000, stop: 176, ax: 36,
+    prob: '<g class="go"><path class="rope" fill="none" stroke="#39404f" stroke-width="5" stroke-linecap="round"/><g class="pink"><g transform="translate(34 225) scale(1.1) translate(-40 -107)"><path d="M10 92V72q0-10 12-12l18-4 16-16q4-4 10-4h36q8 0 12 6l12 16 18 4q12 2 12 12v18z" fill="#ff9ec2"/><path d="M10 80h146v12H10z" fill="#e67fa7"/><path d="M54 58l10-12h16v12zM86 46h14q4 0 6 4l6 8H86z" fill="#cfeefb"/>' + wheel(40, 15, 92) + wheel(126, 15, 92) + '<g class="sad"><circle cx="122" cy="68" r="4" fill="#2d3448"/><circle cx="140" cy="68" r="4" fill="#2d3448"/><path d="M125 80q6-6 12 0" fill="none" stroke="#2d3448" stroke-width="3" stroke-linecap="round"/><path class="tear" d="M146 72q-5 8 0 9 5-1 0-9z" fill="#5aa9e6"/></g><g class="glad"><path d="M117 68q5-6 10 0M135 68q5-6 10 0M125 76q6 7 12 0" fill="none" stroke="#2d3448" stroke-width="3" stroke-linecap="round"/></g></g></g><g class="smoke">' + puff(114, 160, 10, .1) + puff(130, 158, 12, .9) + puff(122, 154, 11, 1.7) + '</g></g><g class="good">' + heart(84, 122, 1.2) + heart(124, 134, 1) + '</g>',
     act(p) {
       /* 줄이 내려와 걸리고, 앞바퀴가 들리고, 바짝 끌려온다 */
-      const near = 16 * seg(p, .5, .64), up = -11 * seg(p, .26, .46) + Math.sin(lin(p, .7, .95) * Math.PI * 6) * 1.4 * (1 - lin(p, .7, .95)), r = up * Math.PI / 180, t = seg(p, .03, .2);
-      const cx = 34 + near + 114 * Math.cos(r) + 10 * Math.sin(r), cy = 210 + 114 * Math.sin(r) - 10 * Math.cos(r), ex = mix(212, cx, t), ey = mix(192, cy, t);
-      line('rope', `M212 192Q${((212 + ex) / 2).toFixed(1)} ${(Math.max(192, ey) + 16 * t * (1 - seg(p, .22, .34))).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`); fade('rope', p > 0 ? 1 : 0);
-      put('pink', near, 0, about(34, 210, `rotate(${up.toFixed(2)})`));
+      const near = 10 * seg(p, .5, .64), up = -11 * seg(p, .26, .46) + Math.sin(lin(p, .7, .95) * Math.PI * 6) * 1.4 * (1 - lin(p, .7, .95)), r = up * Math.PI / 180, t = seg(p, .03, .2);
+      const cx = 34 + near + 124 * Math.cos(r) + 11 * Math.sin(r), cy = 208 + 124 * Math.sin(r) - 11 * Math.cos(r), ex = mix(212, cx, t), ey = mix(186, cy, t);
+      line('rope', `M212 186Q${((212 + ex) / 2).toFixed(1)} ${(Math.max(186, ey) + 16 * t * (1 - seg(p, .22, .34))).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`); fade('rope', p > 0 ? 1 : 0);
+      put('pink', near, 0, about(34, 208, `rotate(${up.toFixed(2)})`));
       put('me', 0, 0, about(160, 247, `rotate(${(-1.6 * Math.sin(lin(p, .24, .5) * Math.PI)).toFixed(2)})`));
       fade('smoke', 1 - seg(p, .3, .66)); cheer(p > .66);
     } },
@@ -291,50 +294,49 @@ const JOBS = {
       cheer(p > .36); put('lost', mix(0, -38, run), hops(lin(p, .32, .42), 1, 22) + hops(run, 2, 18) + hops(joy, 3, 16));
       put('love', 262, 112 - 6 * Math.sin(joy * Math.PI * 3), `scale(${k.toFixed(3)})`);
     } },
-  snow: { say: '눈이 많이 왔어요!', ms: 5600, sky: 2, rolls: true,
+  snow: { say: '눈이 많이 왔어요!', ms: 5600, sky: 2, rolls: true, stop: -14,
     prob: '<g class="man">' + small(332, 214, '<circle cx="332" cy="186" r="28" fill="#fff"/><circle cx="332" cy="142" r="21" fill="#fff"/><path d="M314 124h36v6h-36zM320 104h24v20h-24z" fill="#3a4868"/><circle cx="325" cy="138" r="3" fill="#2d3448"/><circle cx="339" cy="138" r="3" fill="#2d3448"/><path d="M332 143l14 4-14 3z" fill="#ff8a3d"/><path d="M314 158q18 9 36 0" fill="none" stroke="#ff5f52" stroke-width="7" stroke-linecap="round"/>', .8) + '</g><path class="drift" d="M212 212q10-20 34-14 24-18 50-4 30-14 54 2 26-6 40 16z" fill="#f4f9ff"/><g class="go"><g class="pile"><path d="M206 252q-6-44 34-46 12-40 58-30 34-22 60 12 42 6 36 64z" fill="#fff"/><path d="M206 252q-2-16 8-26 40 16 84 6 50 14 94-6 6 10 2 26z" fill="#d7e6f5"/></g></g><g class="good">' + heart(276, 100, 1.3) + heart(376, 94, 1.1) + '</g>',
     front: '' + spray('powder', 206, 224, '#fff', 5) + '<g class="flakes">' + [[-60, 0], [-10, 2.1], [40, .9], [96, 3.3], [150, 1.5], [204, 4.2], [252, .4], [306, 2.7], [350, 3.8], [410, 1.9], [450, .2]].map(([x, t]) => `<circle class="flake" cx="${x}" cy="90" r="5" fill="#fff" style="animation-delay:-${t}s;--y:${Math.round(t * 80 - 190)}px"/>`).join('') + '</g>',
     act(p) {
       /* 눈을 앞으로 밀고 가다가 두 번 멈칫한다 */
-      const x = 50 * seg(p, 0, .3) + 50 * seg(p, .34, .62) + 54 * seg(p, .66, .96), push = Math.max(0, x - 6), go = p > 0 && p < .96 ? 1 : 0;
+      const x = 46 * seg(p, 0, .3) + 46 * seg(p, .34, .62) + 50 * seg(p, .66, .96), push = x, go = p > 0 && p < .96 ? 1 : 0;
       put('me', x, 0); put('pile', push, 0, about(206, 252, `rotate(${(go * Math.sin(p * 60) * .8).toFixed(2)})`));
       put('powder', push, 0); fade('powder', go); fade('drift', 1 - seg(p, .3, .95)); fade('flakes', 1 - seg(p, .4, .8));
       put('man', 0, hops(lin(p, .72, 1), 2, 12)); if (p > .55) stage.dataset.sky = 0;
     } },
-  lift: { say: '상자가 무거워요!', ms: 7000, stop: 24, back: true,
+  lift: { say: '상자가 무거워요!', ms: 7000, stop: 24, back: true, ax: 132,
     prob: '<path d="M228 180h86v10h-86z" fill="#c98842"/><path d="M236 190h9v22h-9zM297 190h9v22h-9z" fill="#a96b2d"/><g class="cat">' + small(350, 218, both('cat', 354, 140, 1) + '<g class="sad"><path class="tear" d="M326 116q-6 9 0 11 6-2 0-11zM384 116q-6 9 0 11 6-2 0-11z" fill="#7ac8f0"/></g>') + '</g><g class="load"><path d="M168 160h72v66h-72z" fill="#d79a58"/><path d="M222 160h18v66h-18z" fill="#b87a3c"/><path d="M168 160h72v12h-72z" fill="#edb877"/><path d="M196 160h14v66h-14z" fill="#fff0c0"/><path d="M203 206c-12-9-6-17 0-11 6-6 12 2 0 11z" fill="#ff6b7a"/></g><g class="good">' + heart(326, 128, 1.2) + heart(378, 122, 1.2) + '</g>',
     act(p) {
       /* 들어 올려서, 옮겨서, 탁자에 내려놓고, 물러난다 */
       const up = seg(p, .05, .3), go = seg(p, .34, .56), down = seg(p, .6, .7), off = seg(p, .76, .94), y = -56 * up + 10 * down;
       put('load', 68 * go, y, about(204, 226, `rotate(${(Math.sin(lin(p, .05, .3) * Math.PI * 5) * 1.6 * (1 - up)).toFixed(2)})`));
-      put('forks', 0, mix(y, 0, seg(p, .8, 1))); put('me', 68 * go - 74 * off, 0);
+      put('forks', 0, mix(y, 0, seg(p, .8, 1)) / BIG); put('me', 68 * go - 74 * off, 0);
       cheer(p > .7); put('cat', 0, hops(lin(p, .72, 1), 3, 18));
     } },
   crane: { say: '지붕을 올려야 해요!', ms: 7200,
     prob: '<path d="M236 212V122h140v90z" fill="#ffc64d" stroke="#8a4b2a" stroke-width="4" stroke-linejoin="round"/><path d="M340 124h34v86h-34z" fill="#eda52e"/><path d="M286 212v-46q0-4 4-4h30q4 0 4 4v46z" fill="#8a5a34"/><path d="M246 138h30v26h-30zM334 138h30v26h-30z" fill="#fff"/><path d="M251 143h20v16h-20zM339 143h20v16h-20z" fill="#7cc4ea"/><g class="roof"><path d="M214 126L306 54l92 72z" fill="#f0543f" stroke="#8a2f22" stroke-width="4" stroke-linejoin="round"/><path d="M306 57l86 67h-34z" fill="#cc3f2e"/><path d="M294 96h24v18h-24z" fill="#ffe9b8"/></g><g class="good">' + heart(236, 70, 1.2) + heart(376, 60, 1.3) + '</g>',
-    front: '<g class="jib"><path class="cable" stroke="#39404f" stroke-width="4" fill="none"/><path class="hook" d="M0 0v5q-9 7 0 12 9-1 7-8" fill="none" stroke="#39404f" stroke-width="5" stroke-linecap="round"/><path class="beam" stroke="#ffc22e" stroke-width="15" stroke-linecap="round"/><path class="beam2" stroke="#c98a12" stroke-width="5" stroke-dasharray="8 9"/></g>',
     act(p) {
       /* 팔이 뻗고, 고리가 내려와 걸고, 지붕이 흔들흔들 올라간다 */
-      const out = seg(p, .02, .2) * (1 - seg(p, .86, 1)), x = mix(182, 306, out), y = mix(140, 10, out), low = 86 * (1 - seg(p, .42, .74)), top = 54 + low, sway = Math.sin(lin(p, .4, .78) * Math.PI * 5) * 2.4 * (1 - lin(p, .4, .78));
-      const len = p < .8 ? mix(y + 24, top - 14, seg(p, .2, .38)) : mix(top - 14, y + 24, seg(p, .8, .9));
-      for (const c of ['beam', 'beam2']) line(c, `M50 192L${x.toFixed(1)} ${y.toFixed(1)}`);
-      line('cable', `M${x.toFixed(1)} ${y.toFixed(1)}V${len.toFixed(1)}`); put('hook', x, len);
+      const out = seg(p, .02, .2) * (1 - seg(p, .86, 1)), x = mix(202, 306, out), y = mix(124, 10, out), low = 86 * (1 - seg(p, .42, .74)), top = 54 + low, sway = Math.sin(lin(p, .4, .78) * Math.PI * 5) * 2.4 * (1 - lin(p, .4, .78));
+      const len = p < .8 ? mix(y + 30, top - 14, seg(p, .2, .38)) : mix(top - 14, y + 30, seg(p, .8, .9));
+      /* 차 그림 안의 자리로 바꿔 그린다. 팔은 (50, 62) 를 축으로 기울고 속 팔은 끝까지 뻗는다 */
+      const X = 50 + (x - 50) / BIG, Y = 117 + (y - 247) / BIG, E = 117 + (len - 247) / BIG, rest = Math.atan2(-52, 132), L = Math.hypot(X - 50, Y - 62), reach = `M50 62L${(50 + L * Math.cos(rest)).toFixed(1)} ${(62 + L * Math.sin(rest)).toFixed(1)}`;
+      put('boom', 0, 0, about(50, 62, `rotate(${((Math.atan2(Y - 62, X - 50) - rest) * 180 / Math.PI).toFixed(2)})`)); line('reach', reach); line('reach2', reach);
+      line('cable', `M${X.toFixed(1)} ${Y.toFixed(1)}V${E.toFixed(1)}`); put('hook', X, E);
       put('roof', 0, low, about(306, 54, `rotate(${sway.toFixed(2)})`));
-      const on = p > 0 && p < 1; fade('jib', on ? 1 : 0); fade('boom', on ? 0 : 1);
     } },
-  dump: { say: '모래가 없어요!', ms: 6200, stop: 176,
-    prob: '<g class="one">' + small(56, 214, both('bunny', 50, 142, .95), .7) + '</g><g class="two">' + small(118, 214, both('bear', 122, 142, .95), .7) + '</g><g class="sand"><path d="M18 238q14-40 50-44 22-14 46 4 36 6 48 40z" fill="#f0d28a"/><path d="M18 238q30-14 60-4 40-12 84 4z" fill="#dcb965"/></g><path d="M10 232h160v16H10z" fill="#c98842"/><path d="M10 232h160v6H10z" fill="#e0a45c"/><path d="M30 232l4-22h16l4 22z" fill="#ff6b5e"/><g class="good">' + heart(88, 116, 1.4) + '</g>',
-    front: '<g class="pour"><path class="water" d="M184 214Q160 206 134 224" fill="none" stroke="#f0d28a" stroke-width="16" stroke-linecap="round"/>' + spray('grit', 128, 222, '#f0d28a', 5) + '</g>',
+  dump: { say: '모래가 없어요!', ms: 6200, stop: 176, ax: 14,
+    prob: '<g class="one">' + small(56, 214, both('bunny', 50, 142, .95), .7) + '</g><g class="two">' + small(118, 214, both('bear', 122, 142, .95), .7) + '</g><g class="sand"><path d="M18 238q14-40 50-44 22-14 46 4 36 6 48 40z" fill="#f0d28a"/><path d="M18 238q30-14 60-4 40-12 84 4z" fill="#dcb965"/></g><path d="M10 232h160v16H10z" fill="#c98842"/><path d="M10 232h160v6H10z" fill="#e0a45c"/><path d="M30 232l4-22h16l4 22z" fill="#ff6b5e"/><g class="pour"><path class="water" d="M214 180L184 197Q150 214 138 230" fill="none" stroke="#e8c67a" stroke-width="20" stroke-linecap="round"/>' + spray('grit', 132, 226, '#f0d28a', 5) + '</g><g class="good">' + heart(88, 116, 1.4) + '</g>',
     act(p) {
-      const tip = seg(p, .03, .26) * (1 - seg(p, .8, .95)), fall = lin(p, .22, .74), shake = fall > 0 && fall < 1 ? Math.sin(p * 220) * .8 : 0;
+      const tip = seg(p, .03, .26) * (1 - seg(p, .8, .95)), fall = lin(p, .26, .76), shake = fall > 0 && fall < 1 ? Math.sin(p * 220) * .8 : 0;
       put('bed', 0, 0, about(14, 84, `rotate(${(-30 * tip + shake).toFixed(2)})`)); fade('pour', fall > 0 && fall < 1 ? 1 : 0);
       put('cargo', 0, 0, about(64, 42, `scale(1 ${(1 - fall).toFixed(3)})`));
       put('sand', 0, 0, about(90, 238, `scale(${mix(.5, 1, fall).toFixed(3)} ${mix(.03, 1, fall).toFixed(3)})`));
       cheer(p > .4); put('one', 0, hops(lin(p, .42, .95), 4, 18)); put('two', 0, hops(lin(p, .5, 1), 4, 18));
     } },
-  mix: { say: '길에 구멍이 났어요!', ms: 6600, stop: 170,
+  mix: { say: '길에 구멍이 났어요!', ms: 6600, stop: 170, ax: 14,
     prob: '<path d="' + HOLE + '" fill="#2b3140"/><path d="M72 240q12-10 28-8 18-6 32 0 14-2 20 6" fill="none" stroke="#151924" stroke-width="5" stroke-linecap="round"/><path class="fill" d="' + HOLE + '" fill="#b9c2ce"/><path class="shine" d="M84 236q26-10 58-2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><g class="walker">' + small(50, 216, both('bear', 50, 138, 1)) + '</g><g class="cone"><path d="M10 250l10-34h8l10 34z" fill="#ff7a2e"/><path d="M16 232h16l3 9H13z" fill="#fff"/><path d="M4 249h40v7H4z" fill="#e0601c"/></g><g class="good">' + heart(80, 142, 1.2) + heart(146, 134, 1.3) + '</g>',
-    front: '<g class="pour"><path class="water" d="M174 208Q158 212 140 234" fill="none" stroke="#b9c2ce" stroke-width="12" stroke-linecap="round"/>' + spray('grit', 134, 232, '#b9c2ce', 4) + '</g>',
+    front: '<g class="pour"><path class="water" d="M175 201Q162 212 140 234" fill="none" stroke="#b9c2ce" stroke-width="12" stroke-linecap="round"/>' + spray('grit', 134, 232, '#b9c2ce', 4) + '</g>',
     act(p) {
       const t = lin(p, .06, .6), flat = seg(p, .6, .7), walk = lin(p, .76, 1);
       fade('pour', t > 0 && t < 1 ? 1 : 0); put('fill', 0, 0, about(116, 238, `scale(${(t + .04 * Math.sin(t * 40) * (1 - t)).toFixed(3)})`));
@@ -543,8 +545,8 @@ function burst(x, y, n = 6) {
 function balloon(i) {
   const c = pick([['#ff6b5e', '#d9463d'], ['#ffd23f', '#eeb01c'], ['#4cc3f0', '#2a9fce'], ['#ff9ec2', '#e8749f'], ['#8f7bea', '#6f5bcb']]);
   const el = add(air, 'balloon', `<svg viewBox="0 0 80 110" width="100%" height="100%"><path d="M40 76q-8 14 0 32" fill="none" stroke="#fff" stroke-width="2.500"/><path d="M40 72l-7 9h14z" fill="${c[1]}"/><ellipse cx="40" cy="38" rx="31" ry="37" fill="${c[1]}"/><path d="M40 1C20 1 9 18 9 38c0 14 8 27 20 33 26-4 40-30 34-56C57 6 49 1 40 1z" fill="${c[0]}"/><ellipse cx="27" cy="23" rx="6" ry="11" fill="#fff" opacity=".65" transform="rotate(24 27 23)"/></svg>`, 70);
-  const x = (i * 37 % 100) / 100 * (innerWidth * .8) + innerWidth * .02, H = innerHeight;
-  const up = calm.matches ? H * rnd(.45, .9) : H * 1.45;
+  const x = (i * 37 % 100) / 100 * (innerWidth * .8) + innerWidth * .02, H = air.clientHeight, V = Math.min(innerWidth, innerHeight);
+  const up = calm.matches ? H * rnd(.4, .8) + V * .28 : H + V * .6;
   el.style.left = x + 'px';
   const an = el.animate(calm.matches
     ? [{ transform: `translateY(${-up}px)`, opacity: 0 }, { transform: `translateY(${-up}px)`, opacity: 1, offset: .15 }, { transform: `translateY(${-up}px)`, opacity: 1, offset: .85 }, { transform: `translateY(${-up}px)`, opacity: 0 }]
@@ -557,11 +559,12 @@ const KEYS = Object.keys(CARS), hero = $('hero'), prob = $('prob'), front = $('f
 let job = '', busy = true, seq = 0, deck = [], turn = 0, touched = 0, last = '';   /* seq: 지금 판 번호, 바뀌면 앞 판의 남은 움직임은 버린다 */
 const wait = ms => new Promise(ok => setTimeout(ok, ms));
 /* 화면 왼쪽 밖과 오른쪽 밖을 그림 좌표로 */
-function edges() { const r = world.getBoundingClientRect(), k = r.width / 400 || 1; return [-r.left / k - 215, (innerWidth - r.left) / k + 15]; }
+function edges() { const r = world.getBoundingClientRect(), k = r.width / 400 || 1; return [-r.left / k - 240, (innerWidth - r.left) / k + 40]; }
 /* 끝났다는 알림이 안 와도(화면이 가려진 때) 시간이 되면 넘어간다 */
-const shift = (el, from, to, ms, easing = 'linear') => Promise.race([wait(ms + 400), el.animate([{ transform: `translate(${from}px,0px)` }, { transform: `translate(${to}px,0px)` }], { duration: calm.matches ? ms * .8 : ms, easing, fill: 'forwards' }).finished.catch(() => {})]);
+const shift = (el, from, to, ms, easing = 'linear') => { const an = el.animate([{ transform: `translate(${from}px,0px)` }, { transform: `translate(${to}px,0px)` }], { duration: calm.matches ? ms * .8 : ms, easing, fill: 'forwards' }); return Promise.race([wait(ms + 400).then(() => { if (an.playState === 'running') an.finish(); }), an.finished.catch(() => {})]); };
 const still = el => el.getAnimations().forEach(a => a.cancel());
-const carG = k => `<g transform="translate(0 130)"><ellipse cx="100" cy="117" rx="96" ry="6" fill="#1c2433" opacity=".25"/>${CARS[k].svg}</g>`;
+/* 차는 BIG 배로 키운다. 차 그림의 ax 자리(물건과 닿는 곳)가 그대로 있도록 거기를 기준으로 */
+const carG = k => `<g transform="${about(JOBS[k].ax || 50, 247, `scale(${BIG})`)} translate(0 130)"><ellipse cx="100" cy="117" rx="96" ry="6" fill="#1c2433" opacity=".25"/>${CARS[k].svg}</g>`;
 const say2 = () => say(850, job + '-q', ...(opt.mode === 'free' ? [] : ['ask-q']));
 
 function slots(keys) {

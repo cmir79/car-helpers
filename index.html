@@ -49,7 +49,7 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
 
 /* 움직임 */
 .wheel,.beacon,.flame{transform-box:fill-box;transform-origin:center}
-.drive .wheel{animation:spin .55s linear infinite}
+.drive .wheel{animation:spin .55s linear infinite}.drive.reverse .wheel{animation-direction:reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
 .drive .beacon,.work .beacon{animation:blink .32s steps(2,jump-none) infinite}
 @keyframes blink{from{opacity:1}to{opacity:.25}}
@@ -72,11 +72,13 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
 .flake{animation:fall 5s linear infinite}
 @keyframes fall{from{transform:translateY(-190px)}to{transform:translateY(150px)}}
 
-/* 풍선은 그림 쪽에만 나온다 */
+/* 불꽃놀이는 그림 쪽 하늘에서만 */
 #stage #air{position:absolute;inset:0 0 var(--tray);overflow:hidden;pointer-events:none}
-.bit,.balloon{position:absolute;left:0;top:0;pointer-events:none}
+.bit,.spark{position:absolute;left:0;top:0;pointer-events:none}
 .bit{width:9vmin;height:9vmin;margin:-4.5vmin}
-.balloon{pointer-events:auto;width:19vmin;height:26vmin;top:auto;bottom:-28vmin}
+.spark{width:6vmin;height:6vmin;margin:-3vmin}
+.s3{background:linear-gradient(#27336f,#6f6bb8 60%,#c9a3cf);transition-duration:.7s}
+.party .s3{opacity:1}#stage.party #sun{opacity:0}
 
 /* 부모용 */
 #knob{position:absolute;left:10px;top:10px;width:48px;height:48px;border-radius:50%;background:rgba(255,250,240,.7);display:grid;place-items:center}
@@ -105,7 +107,7 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
 </head>
 <body>
 <div id="stage" data-sky="0" data-n="2" role="application" aria-label="자동차 놀이. 도와줄 자동차를 눌러요">
-  <div class="sky s0"></div><div class="sky s1"></div><div class="sky s2"></div>
+  <div class="sky s0"></div><div class="sky s1"></div><div class="sky s2"></div><div class="sky s3"></div>
   <svg id="sun" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff3b0" opacity=".6"/><circle cx="50" cy="50" r="32" fill="#ffd23f"/></svg>
   <svg id="town" viewBox="0 0 800 168" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <g opacity=".36"><path d="M0 168V96h70v72zM150 168V70h64v98zM330 168V84h76v84zM470 168V58h60v110zM640 168V80h82v88z" fill="#b9cfe4"/><path d="M70 168V60h80v108zM214 168v-66h116v66zM406 168v-56h64v56zM530 168V92h110v76zM722 168V64h78v104z" fill="#cfdff0"/>
@@ -164,8 +166,8 @@ const CARS = {
   police: { n: '경찰차', svg: beacon(74, 25, '#ff5f52') + beacon(94, 25) + '<path d="M8 98V74q0-12 14-14l24-4 16-18q4-4 10-4h50q8 0 14 6l20 20 24 4q14 2 14 14v20z" fill="#fff"/><path d="M8 80h186v18H8z" fill="#2f6fd0"/><path d="M58 58l12-14h28v14zM104 44h16q5 0 9 4l10 10h-35z" fill="#cfeefb"/>' + '<path d="M96 66l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd23f"/><path d="M188 72h8v8h-8z" fill="#ffe07a"/><g transform="translate(0 0)">' + peep(166, 68) + '</g>' + wheel(46) + wheel(152) },
   snow: { n: '제설차', svg: beacon(134, 23, '#ffb02e') + '<path d="M8 50h108l-8 40H16q-8 0-8-8z" fill="#3aa7a0"/><path d="M8 76h103l-3 22H16q-8 0-8-8z" fill="#2b8882"/><path d="M18 50q12-20 30-12 14-14 32 0 18-6 26 12z" fill="#fff"/><g transform="translate(-14 0)">' + cab('#ff9a3d', '#e27a1f') + '</g><path d="M178 66q18 8 20 48h-14q-14-20-6-48z" fill="#c7d0da"/><path d="M178 66q8 24 6 48h14q-2-40-20-48z" fill="#97a3b3"/><path d="M166 90h16" stroke="#5d6675" stroke-width="7"/>' + wheel(40) + wheel(88) + wheel(146) },
   lift: { n: '지게차', svg: '<path d="M14 60h92v40H22q-8 0-8-8z" fill="#ff8a3d"/><path d="M14 84h92v16H22q-8 0-8-8z" fill="#e06f22"/><path d="M8 54h30v40H16q-8 0-8-8z" fill="#39404f"/><path d="M42 62l8-44h46l10 44z" fill="#cfeefb" stroke="#39404f" stroke-width="6" stroke-linejoin="round"/>' + peep(68, 40) + '<path d="M122 10h8v96h-8zM138 10h8v96h-8z" fill="#5d6675"/><path d="M120 8h28v7h-28zM120 54h28v6h-28z" fill="#7d8797"/><g class="forks"><path d="M132 66h9v38h-9zM132 97h62v7h-62z" fill="#aab5c4"/></g>' + wheel(38) + wheel(100) },
-  crane: { n: '크레인', svg: '<path d="M8 74h122v24H16q-8 0-8-8z" fill="#5a6f9a"/><path d="M34 46h44q6 0 6 6v24H28V52q0-6 6-6z" fill="#4a90e2"/><g class="boom"><path class="reach" d="M50 62L182 10" stroke="#ffd968" stroke-width="10" stroke-linecap="round"/><path class="reach2" d="M50 62L182 10" stroke="#c98a12" stroke-width="2.500"/><path d="M50 62L182 10" stroke="#ffc22e" stroke-width="15" stroke-linecap="round"/><path d="M64 57l12-6 6 1 10-9 7 1 10-9 7 1 10-8 7 0 10-8 7 0 10-7" fill="none" stroke="#c98a12" stroke-width="3"/></g><path class="cable" d="M182 10v26" stroke="#39404f" stroke-width="4"/><path class="hook" transform="translate(182 36)" d="M0 0q-9 7 0 12 9-1 7-8" fill="none" stroke="#39404f" stroke-width="5" stroke-linecap="round"/>' + cab('#6aa8f0', '#3f7fd0') + wheel(34) + wheel(78) + wheel(160) },
-  dump: { n: '덤프트럭', svg: '<path d="M10 80h122v18H18q-8 0-8-8z" fill="#5d6675"/><g class="bed"><g class="cargo"><path d="M22 42q18-24 42-14 20-14 44 14z" fill="#f0d28a"/></g><path d="M4 40h120l-8 42H20z" fill="#ffc22e"/><path d="M4 40h120l-2 9H7z" fill="#ffdc7a"/><path d="M36 52l4 26M64 52v26M92 52l-4 26" stroke="#e09b1a" stroke-width="5"/></g>' + cab('#ffc93c', '#e79d14') + wheel(40) + wheel(84) + wheel(160) },
+  crane: { n: '크레인', svg: '<path d="M8 74h122v24H16q-8 0-8-8z" fill="#5a6f9a"/><path d="M34 46h44q6 0 6 6v24H28V52q0-6 6-6z" fill="#4a90e2"/><g class="boom"><path class="reach" d="M50 62L182 10" stroke="#ffd968" stroke-width="10" stroke-linecap="round"/><path class="reach2" d="M50 62L182 10" stroke="#c98a12" stroke-width="2.500"/><path d="M50 62L182 10" stroke="#ffc22e" stroke-width="15" stroke-linecap="round"/><path d="M50 62L182 10" stroke="#c98a12" stroke-width="2.500"/></g><path class="cable" d="M182 10v26" stroke="#39404f" stroke-width="4"/><path class="hook" transform="translate(182 36)" d="M0 0q-9 7 0 12 9-1 7-8" fill="none" stroke="#39404f" stroke-width="5" stroke-linecap="round"/>' + cab('#6aa8f0', '#3f7fd0') + wheel(34) + wheel(78) + wheel(160) },
+  dump: { n: '덤프트럭', svg: '<path d="M10 80h122v18H18q-8 0-8-8z" fill="#5d6675"/><g class="bed"><g class="cargo"><path d="M22 42q18-24 42-14 20-14 44 14z" fill="#f0d28a"/></g><path d="M4 40h120l-8 42H20z" fill="#ffc22e"/><path d="M4 40h120l-2 9H7z" fill="#ffdc7a"/><path d="M36 52l4 26M64 52v26M92 52l-4 26" stroke="#e09b1a" stroke-width="5"/><g class="mouth" opacity="0"><path d="M10 55h15l10 27H20z" fill="#6b4312"/><path class="flow" d="M16 71q8-5 15 0l4 11H20z" fill="#e8c67a"/></g><path class="gate" d="M10 55l10 27" stroke="#c07d10" stroke-width="7" stroke-linecap="round"/></g>' + cab('#ffc93c', '#e79d14') + wheel(40) + wheel(84) + wheel(160) },
   mix: { n: '레미콘', svg: '<path d="M10 80h122v18H18q-8 0-8-8z" fill="#5d6675"/><path d="M22 40L2 78h9l22-30z" fill="#97a3b3"/><g transform="rotate(-9 74 54)"><path d="M18 54q0-14 14-20 40-16 72-2 22 10 22 22t-22 22q-32 14-72-2-14-6-14-20z" fill="#f3f6fa"/><g class="stripe" fill="none" stroke="#ff6fa0" stroke-width="9"><path d="M42 31q14 22 2 46M70 26q16 28 2 57M98 30q14 24 2 49"/></g></g>' + cab('#ff8db4', '#e8608f') + wheel(40) + wheel(84) + wheel(160) }
 };
 const carSvg = k => `<svg viewBox="0 6 200 114" aria-hidden="true">${CARS[k].svg}</svg>`;
@@ -199,6 +201,8 @@ const HOLE = 'M62 240q10-16 32-14 14-10 34-2 26-4 36 12 2 14-20 16-22 8-46 2-32 
 const $q = c => world.querySelector('.' + c);
 const put = (c, x, y, more = '') => { const el = $q(c); if (el) el.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) ${more}`); };
 const fade = (c, v) => { const el = $q(c); if (el) el.style.opacity = v; };
+/* 일하면서 x 만큼 움직인 차: 간 만큼 바퀴도 구른다 */
+const roll = x => { put('me', x, 0); for (const w of world.querySelectorAll('#hero .wheel')) w.style.transform = `rotate(${(x * 2.93).toFixed(1)}deg)`; };
 const line = (c, d) => { const el = $q(c); if (el) el.setAttribute('d', d); };
 const lin = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
 const seg = (p, a, b) => { const t = lin(p, a, b); return t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); };
@@ -207,7 +211,7 @@ const hops = (t, n, h) => t <= 0 || t >= 1 ? 0 : -Math.abs(Math.sin(t * Math.PI 
 const about = (x, y, t) => `translate(${x} ${y}) ${t} translate(${-x} ${-y})`;
 const cheer = on => world.classList.toggle('cheer', on);
 
-/* say: 자막, prob: 차 뒤의 그림(물건은 모두 여기에 두어 지나가는 차를 가리지 않는다), front: 차 앞의 그림(물줄기, 모래, 눈발처럼 일할 때만 나오는 것), stop: 차가 서는 곳, ax: 차에서 물건과 닿는 곳(없으면 50), ms: 해결에 걸리는 시간,
+/* say: 자막, prob: 차 뒤의 그림(물건은 모두 여기에 두어 지나가는 차를 가리지 않는다), front: 차 앞의 그림(물줄기, 모래, 눈발처럼 일할 때만 나오는 것), stop: 차가 서는 곳, rear: 오른쪽에서 뒤로 들어온다, ax: 차에서 물건과 닿는 곳(없으면 50), ms: 해결에 걸리는 시간,
    act(p): 해결되는 모습. act(0) 이 문제가 있는 모습이고 act(1) 이 다 해결된 모습이다. go 가 붙은 것은 차와 같이 떠난다 */
 /* 정답과 헷갈릴 만한 차는 같은 문제에 내지 않는다 */
 const CLASH = { garb: ['dump'], dump: ['dig', 'garb', 'mix'], dig: ['dump', 'crane', 'mix'], mix: ['dump', 'dig'], crane: ['lift', 'dig', 'tow'], lift: ['crane', 'dump', 'dig', 'garb'], tow: ['crane'], snow: ['dig', 'dump'], amb: ['police'], police: ['amb', 'bus'], bus: ['police'] };
@@ -256,18 +260,18 @@ const JOBS = {
       let arm = -6, hole = 0, dust = 0;
       for (let i = 0; i < 3; i++) { const t = lin(p, .02 + i * .17, .19 + i * .17); if (t > 0) { arm = t < 1 ? -6 + (t < .35 ? 12 * seg(t, 0, .35) : mix(12, -26, seg(t, .35, .7)) * (1 - seg(t, .8, 1))) : -6; hole = (i + seg(t, .25, .6)) / 3; dust = t > .25 && t < .75 ? 1 : 0; } }
       if (p > .53) arm = mix(-6, -30, seg(p, .53, .6));
-      put('me', 32 * seg(p, 0, .04) * (1 - seg(p, .53, .62)), 0); put('arm', 0, 0, about(100, 56, `rotate(${arm.toFixed(2)})`)); fade('soil', dust);
+      roll(32 * seg(p, 0, .06) * (1 - seg(p, .53, .62))); put('arm', 0, 0, about(100, 56, `rotate(${arm.toFixed(2)})`)); fade('soil', dust);
       put('hole', 0, 0, about(274, 212, `scale(${hole.toFixed(3)})`)); fade('ring', 1 - lin(p, .02, .12));
       put('heap', 0, 0, about(233, 214, `scale(${(hole * (1 - seg(p, .8, .92))).toFixed(3)})`));
       const t = seg(p, .56, .8), wig = lin(p, .84, 1);
       put('tree', mix(84, 0, t), mix(0, 8, t) - Math.sin(t * Math.PI) * 46, about(274, 212, `rotate(${(Math.sin(wig * Math.PI * 4) * 4 * (1 - wig)).toFixed(2)})`)); fade('root', 1 - lin(p, .78, .82));
       put('mound', 0, 0, about(274, 218, `scale(${mix(.5, 1, seg(p, .78, .9)).toFixed(3)} ${seg(p, .78, .9).toFixed(3)})`));
     } },
-  tow: { say: '자동차가 고장 났어요!', ms: 6000, stop: 176, ax: 36,
-    prob: '<g class="go"><path class="rope" fill="none" stroke="#39404f" stroke-width="5" stroke-linecap="round"/><g class="pink"><g transform="translate(34 225) scale(1.1) translate(-40 -107)"><path d="M10 92V72q0-10 12-12l18-4 16-16q4-4 10-4h36q8 0 12 6l12 16 18 4q12 2 12 12v18z" fill="#ff9ec2"/><path d="M10 80h146v12H10z" fill="#e67fa7"/><path d="M54 58l10-12h16v12zM86 46h14q4 0 6 4l6 8H86z" fill="#cfeefb"/>' + wheel(40, 15, 92) + wheel(126, 15, 92) + '<g class="sad"><circle cx="122" cy="68" r="4" fill="#2d3448"/><circle cx="140" cy="68" r="4" fill="#2d3448"/><path d="M125 80q6-6 12 0" fill="none" stroke="#2d3448" stroke-width="3" stroke-linecap="round"/><path class="tear" d="M146 72q-5 8 0 9 5-1 0-9z" fill="#5aa9e6"/></g><g class="glad"><path d="M117 68q5-6 10 0M135 68q5-6 10 0M125 76q6 7 12 0" fill="none" stroke="#2d3448" stroke-width="3" stroke-linecap="round"/></g></g></g><g class="smoke">' + puff(114, 160, 10, .1) + puff(130, 158, 12, .9) + puff(122, 154, 11, 1.7) + '</g></g><g class="good">' + heart(84, 122, 1.2) + heart(124, 134, 1) + '</g>',
+  tow: { say: '자동차가 고장 났어요!', ms: 6000, stop: 176, ax: 36, rear: true,
+    prob: '<g class="go"><path class="rope" fill="none" stroke="#39404f" stroke-width="5" stroke-linecap="round"/><g class="pink"><g transform="translate(34 225) scale(1.1) translate(-40 -107)"><path d="M10 92V72q0-10 12-12l18-4 16-16q4-4 10-4h36q8 0 12 6l12 16 18 4q12 2 12 12v18z" fill="#ff9ec2"/><path d="M10 80h146v12H10z" fill="#e67fa7"/><path d="M54 58l10-12h16v12zM86 46h14q4 0 6 4l6 8H86z" fill="#cfeefb"/>' + wheel(40, 15, 92) + wheel(126, 15, 92) + '<g class="sad"><circle cx="122" cy="68" r="4" fill="#2d3448"/><circle cx="140" cy="68" r="4" fill="#2d3448"/><path d="M125 80q6-6 12 0" fill="none" stroke="#2d3448" stroke-width="3" stroke-linecap="round"/><path class="tear" d="M146 72q-5 8 0 9 5-1 0-9z" fill="#5aa9e6"/></g><g class="glad"><path d="M117 68q5-6 10 0M135 68q5-6 10 0M125 76q6 7 12 0" fill="none" stroke="#2d3448" stroke-width="3" stroke-linecap="round"/></g></g></g><g class="smoke">' + puff(114, 160, 10, .1) + puff(130, 158, 12, .9) + puff(122, 154, 11, 1.7) + '</g><g class="good">' + heart(84, 122, 1.2) + heart(124, 134, 1) + '</g></g>',
     act(p) {
-      /* 줄이 내려와 걸리고, 앞바퀴가 들리고, 길가에서 도로로 끌려 내려온다 */
-      const pull = seg(p, .46, .7), near = 16 * pull, down = 22 * pull, up = -11 * seg(p, .26, .46) + Math.sin(lin(p, .7, .95) * Math.PI * 6) * 1.4 * (1 - lin(p, .7, .95)), r = up * Math.PI / 180, t = seg(p, .03, .2);
+      /* 줄이 내려와 걸리고, 앞바퀴가 들리고, 바짝 끌려온다. 두 차는 같은 길 위에 있다 */
+      const pull = seg(p, .46, .7), near = 16 * pull, down = 22, up = -11 * seg(p, .26, .46) + Math.sin(lin(p, .7, .95) * Math.PI * 6) * 1.4 * (1 - lin(p, .7, .95)), r = up * Math.PI / 180, t = seg(p, .03, .2);
       const cx = 34 + near + 124 * Math.cos(r) + 11 * Math.sin(r), cy = 208 + down + 124 * Math.sin(r) - 11 * Math.cos(r), ex = mix(212, cx, t), ey = mix(186, cy, t);
       line('rope', `M212 186Q${((212 + ex) / 2).toFixed(1)} ${(Math.max(186, ey) + 16 * t * (1 - seg(p, .22, .34))).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`); fade('rope', p > 0 ? 1 : 0);
       put('smoke', near, down); put('pink', near, down, about(34, 208, `rotate(${up.toFixed(2)})`));
@@ -275,7 +279,7 @@ const JOBS = {
       fade('smoke', 1 - seg(p, .3, .66)); cheer(p > .66);
     } },
   bus: { say: '친구들이 유치원에 가요!', ms: 6000,
-    prob: '<path d="M376 212V84" stroke="#8b98a8" stroke-width="7"/><circle cx="376" cy="74" r="20" fill="#2f8fe0"/><path d="M365 66q0-4 4-4h14q4 0 4 4v14h-22zM366 80h5v5h-5zM381 80h5v5h-5z" fill="#fff"/>' + [['cat', 316, 2], ['bear', 274, 1], ['bunny', 232, 0]].map(([k, x, d]) => `<g class="kid${d}">${small(x, 216, `${pal(k, x, 150, .85)}<path d="M${x - 9} 180h18v18h-18z" fill="${['#ff6b5e', '#4cc3f0', '#63b356'][d]}"/>`, .7)}</g>`).join('') + '<g class="good">' + heart(60, 128, 1.2) + heart(110, 118, 1.4) + heart(160, 130, 1.1) + '</g>',
+    prob: '<path d="M376 212V84" stroke="#8b98a8" stroke-width="7"/><circle cx="376" cy="74" r="20" fill="#2f8fe0"/><path d="M365 66q0-4 4-4h14q4 0 4 4v14h-22zM366 80h5v5h-5zM381 80h5v5h-5z" fill="#fff"/>' + [['cat', 316, 2], ['bear', 274, 1], ['bunny', 232, 0]].map(([k, x, d]) => `<g class="kid${d}">${small(x, 216, `${pal(k, x, 150, .85)}<path d="M${x - 9} 180h18v18h-18z" fill="${['#ff6b5e', '#4cc3f0', '#63b356'][d]}"/>`, .7)}</g>`).join('') + '<g class="go"><g class="good">' + heart(60, 128, 1.2) + heart(110, 118, 1.4) + heart(160, 130, 1.1) + '</g></g>',
     act(p) {
       let bump = 0;
       [232, 274, 316].forEach((x, i) => {
@@ -310,7 +314,7 @@ const JOBS = {
       /* 들어 올려서, 옮겨서, 탁자에 내려놓고, 물러난다 */
       const up = seg(p, .05, .3), go = seg(p, .34, .56), down = seg(p, .6, .7), off = seg(p, .76, .94), y = -56 * up + 10 * down;
       put('load', 68 * go, y, about(204, 226, `rotate(${(Math.sin(lin(p, .05, .3) * Math.PI * 5) * 1.6 * (1 - up)).toFixed(2)})`));
-      put('forks', 0, mix(y, 0, seg(p, .8, 1)) / BIG); put('me', 68 * go - 74 * off, 0);
+      put('forks', 0, mix(y, 0, seg(p, .8, 1)) / BIG); roll(68 * go - 74 * off);
       cheer(p > .7); put('cat', 0, hops(lin(p, .72, 1), 3, 18));
     } },
   crane: { say: '지붕을 올려야 해요!', ms: 7200,
@@ -330,6 +334,8 @@ const JOBS = {
     act(p) {
       const tip = seg(p, .03, .26) * (1 - seg(p, .8, .95)), fall = lin(p, .26, .76), shake = fall > 0 && fall < 1 ? Math.sin(p * 220) * .8 : 0;
       put('bed', 0, 0, about(14, 84, `rotate(${(-30 * tip + shake).toFixed(2)})`)); fade('pour', fall > 0 && fall < 1 ? 1 : 0);
+      /* 뒷문이 들려 열리고, 그 안에서 모래가 나온다 */
+      const open = seg(p, .13, .25) * (1 - seg(p, .8, .9)); put('gate', 0, 0, about(10, 55, `rotate(${(118 * open).toFixed(1)})`)); fade('mouth', open > .02 ? 1 : 0); fade('flow', fall > 0 && fall < 1 ? 1 : 0);
       put('cargo', 0, 0, about(64, 42, `scale(1 ${(1 - fall).toFixed(3)})`));
       put('sand', 0, 0, about(90, 238, `scale(${mix(.5, 1, fall).toFixed(3)} ${mix(.03, 1, fall).toFixed(3)})`));
       cheer(p > .4); put('one', 0, hops(lin(p, .42, .95), 4, 18)); put('two', 0, hops(lin(p, .5, 1), 4, 18));
@@ -355,8 +361,8 @@ function build() {
   /* 아이폰 무음 모드에서도 놀이 소리가 나게 한다(지원하는 판만) */
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
   const c = ac = new (window.AudioContext || window.webkitAudioContext)();
-  ran = c.state === 'running'; bus = null; clock = { at: 0, t: -1 };
-  c.onstatechange = () => { if (ac !== c) return; if (c.state === 'running') ran = true; else if (ran && !document.hidden && opt.sound) c.resume().catch(() => {}); };
+  ran = c.state === 'running'; bus = null; broken = false; clock = { at: 0, t: -1 };
+  c.onstatechange = () => { if (ac !== c) return; if (c.state === 'running') ran = true; else if (c.state === 'interrupted') broken = true; else if (ran && !document.hidden && opt.sound) c.resume().catch(() => {}); };
   const comp = c.createDynamicsCompressor();
   comp.threshold.value = -20; comp.ratio.value = 12;
   out = c.createGain(); out.gain.value = .45;
@@ -365,6 +371,15 @@ function build() {
   const d = noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
 }
+/* 화면을 내렸다 올리면 아이폰은 소리 장치가 켜졌다고 하면서 소리를 내지 않는 일이 있다.
+   그래서 내릴 때 버리고, 돌아와 처음 누를 때 새로 만든다 */
+let broken = false;   /* broken: 다른 앱이 끼어들어 믿을 수 없게 된 장치 */
+function drop() {
+  cut();
+  const old = ac; ac = null;
+  if (old) old.close().catch(() => {});
+  try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch {}
+}
 /* 전화나 다른 앱이 끼어들면 소리 장치가 멈춘 채 돌아오지 않는 일이 있다.
    깨워도 안 되면 손을 뗄 때 새로 만들고, 방금 못 낸 소리를 다시 낸다 */
 function wake(e) {
@@ -372,7 +387,7 @@ function wake(e) {
   try {
     if (!ac) build();
     const now = performance.now(), frozen = ac.state === 'running' && ac.currentTime === clock.t && now - clock.at > 250;
-    if (ac.state !== 'running' || frozen) {
+    if (ac.state !== 'running' || frozen || broken) {
       if (ran && e && e.type !== 'pointerdown') {
         const old = ac, again = redo, talk = spoke;
         build();
@@ -542,16 +557,26 @@ function burst(x, y, n = 6) {
     an.onfinish = () => el.remove();
   }
 }
-function balloon(i) {
-  const c = pick([['#ff6b5e', '#d9463d'], ['#ffd23f', '#eeb01c'], ['#4cc3f0', '#2a9fce'], ['#ff9ec2', '#e8749f'], ['#8f7bea', '#6f5bcb']]);
-  const el = add(air, 'balloon', `<svg viewBox="0 0 80 110" width="100%" height="100%"><path d="M40 76q-8 14 0 32" fill="none" stroke="#fff" stroke-width="2.500"/><path d="M40 72l-7 9h14z" fill="${c[1]}"/><ellipse cx="40" cy="38" rx="31" ry="37" fill="${c[1]}"/><path d="M40 1C20 1 9 18 9 38c0 14 8 27 20 33 26-4 40-30 34-56C57 6 49 1 40 1z" fill="${c[0]}"/><ellipse cx="27" cy="23" rx="6" ry="11" fill="#fff" opacity=".65" transform="rotate(24 27 23)"/></svg>`, 70);
-  const x = (i * 37 % 100) / 100 * (innerWidth * .8) + innerWidth * .02, H = air.clientHeight, V = Math.min(innerWidth, innerHeight);
-  const up = calm.matches ? H * rnd(.4, .8) + V * .28 : H + V * .6;
-  el.style.left = x + 'px';
-  const an = el.animate(calm.matches
-    ? [{ transform: `translateY(${-up}px)`, opacity: 0 }, { transform: `translateY(${-up}px)`, opacity: 1, offset: .15 }, { transform: `translateY(${-up}px)`, opacity: 1, offset: .85 }, { transform: `translateY(${-up}px)`, opacity: 0 }]
-    : [{ transform: 'none' }, { transform: `translate(${rnd(-30, 30)}px,${-up / 2}px)` }, { transform: `translateY(${-up}px)` }], { duration: 7000, fill: 'forwards' });
-  an.onfinish = () => el.remove();
+/* 불꽃 하나: 길에서 올라가 (x, y) 에서 터진다. up 이 0 이면 그 자리에서 바로 */
+function firework(x, y, up = 650) {
+  const my = seq, V = Math.min(innerWidth, innerHeight), R = V * rnd(.24, .34), shape = pick(SHAPES), c1 = pick(BRIGHT), c2 = pick(BRIGHT.filter(c => c !== c1)), at = `translate(${x}px,${y}px)`;
+  const fly = (html, frames, opts) => { const el = add(air, 'spark', `<svg viewBox="0 0 24 24">${html}</svg>`, 200); el.animate(frames, { fill: 'both', ...opts }).onfinish = () => el.remove(); };
+  const boom = () => {
+    if (my !== seq) return;
+    if (opt.sound) { tone(0, .3, 0, { noise: true, bp: 620, q: .6, g: .2 }); tone(.05, .32, [1100, 1900], { g: .07 }); }
+    for (const [n, k, c, s] of [[12, 1, c1, 1], [8, .55, c2, .8]]) {
+      const turn = rnd(0, 1);
+      for (let i = 0; i < n; i++) {
+        const a = (i + turn) / n * 6.283, dx = Math.cos(a) * R * k, dy = Math.sin(a) * R * k, end = `translate(${x + dx}px,${y + dy}px)`;
+        fly(shape(c), calm.matches
+          ? [{ transform: `${end} scale(${s})`, opacity: 0 }, { transform: `${end} scale(${s})`, opacity: 1, offset: .2 }, { transform: `${end} scale(${s})`, opacity: 0 }]
+          : [{ transform: `${at} scale(.2)`, opacity: 1, easing: 'cubic-bezier(.1,.8,.3,1)' }, { transform: `${end} scale(${s})`, opacity: 1, offset: .5 }, { transform: `translate(${x + dx * 1.08}px,${y + dy * 1.08 + V * .07}px) scale(${s * .4})`, opacity: 0 }], { duration: 1500 });
+      }
+    }
+  };
+  if (!up || calm.matches) return boom();
+  fly('<circle cx="12" cy="12" r="6" fill="#ffe07a"/>', [{ transform: `translate(${x}px,${air.clientHeight}px)` }, { transform: `${at} scale(.6)` }], { duration: up, easing: 'cubic-bezier(.2,.7,.5,1)' });
+  setTimeout(boom, up);
 }
 
 /* ---------- 놀이 ---------- */
@@ -576,7 +601,7 @@ function hop(el, big) {
   if (!el) return;
   el.animate(calm.matches ? [{ opacity: 1 }, { opacity: .5 }, { opacity: 1 }] : [{ transform: 'none' }, { transform: `translateY(-${big ? 16 : 8}%) rotate(-3deg)` }, { transform: 'none' }, { transform: `translateY(-${big ? 10 : 5}%) rotate(3deg)` }, { transform: 'none' }], { duration: big ? 900 : 600, easing: 'ease-in-out' });
 }
-function clearRoad() { still(hero); hero.innerHTML = ''; hero.classList.remove('drive'); world.classList.remove('work', 'fixed', 'cheer'); }
+function clearRoad() { still(hero); hero.innerHTML = ''; hero.classList.remove('drive', 'reverse'); world.classList.remove('work', 'fixed', 'cheer'); stage.classList.remove('party'); }
 
 function newJob() {
   seq++; clearRoad();
@@ -604,12 +629,12 @@ function run(ms, fn) {
 }
 /* 맞는 자동차: 달려와서 도와주고 떠난다 */
 async function help() {
-  const my = ++seq, j = JOBS[job], k = job, [L0] = edges(), stop = j.stop || 0, live = () => my === seq;
+  const my = ++seq, j = JOBS[job], k = job, [L0, R0] = edges(), stop = j.stop || 0, live = () => my === seq;
   busy = true;
   slotOf(k).classList.add('gone');
-  hero.innerHTML = `<g class="me">${carG(k)}</g>`; hero.classList.add('drive'); j.act(0);
+  hero.innerHTML = `<g class="me">${carG(k)}</g>`; hero.classList.add('drive'); hero.classList.toggle('reverse', !!j.rear); j.act(0);
   sound(VROOM[k], true); say(200, k + '-n');
-  await shift(hero, L0, stop, 2000, 'cubic-bezier(.2,.6,.4,1)');
+  await shift(hero, j.rear ? R0 : L0, stop, 2000, 'cubic-bezier(.2,.6,.4,1)');
   if (!live()) return;
   if (!j.rolls) hero.classList.remove('drive');
   world.classList.add('work'); sound(WORK[k], true);
@@ -619,12 +644,15 @@ async function help() {
   sound(HOORAY, true); const talk = say(900, 'thanks-q');
   const r = world.getBoundingClientRect();
   for (let i = 0; i < 4; i++) setTimeout(() => { if (live()) burst(r.left + r.width * rnd(.35, .95), r.top + r.height * rnd(.1, .6), 7); }, i * 260);
-  for (let i = 0; i < 6; i++) setTimeout(() => { if (live()) balloon(i); }, 300 + i * 380);
+  /* 하늘이 어두워지고 불꽃이 여섯 번 터진다 */
+  stage.classList.add('party');
+  for (let i = 0; i < 6; i++) setTimeout(() => { if (live()) firework(innerWidth * [.3, .7, .5, .22, .78, .5][i], air.clientHeight * [.36, .3, .46, .24, .44, .28][i]); }, 250 + i * 480);
   await wait(Math.max(2600, talk + 300));
   if (!live()) return;
-  hero.classList.add('drive');
+  hero.classList.add('drive'); hero.classList.toggle('reverse', !!j.back);
   /* 지게차는 뒤로 물러나고, 끌고 가거나 밀고 가는 것은 같이 떠난다 */
   const [L1, R1] = edges(), far = j.back ? L1 : R1 + 200, go = shift(hero, stop, far, 1900, 'ease-in'), tail = world.querySelector('.go');
+  if (tail) tail.classList.add('drive');
   if (tail) shift(tail, 0, far - stop, 1900, 'ease-in');
   await go;
   if (live()) newJob();
@@ -663,8 +691,7 @@ setInterval(() => {
 /* ---------- 입력: 손가락마다 따로 ---------- */
 const fingers = new Map();
 function touchAt(x, y, target) {
-  const b = target && target.closest('.balloon');
-  if (b) { b.remove(); burst(x, y, 9); const pop = () => { tone(0, .09, 0, { noise: true, bp: 1500, q: .7, g: .5 }); tone(.03, .2, [700, 1400], { g: .3 }); }; if (spoke || busy) pop(); else sound(pop); return; }
+  if (stage.classList.contains('party') && y < air.clientHeight) { firework(x, y, 0); return; }
   burst(x, y, 6);
   const s = target && target.closest('.slot');
   if (s) { choose(s.dataset.k, s); return; }
@@ -694,9 +721,7 @@ stage.addEventListener('pointermove', e => {
   const f = fingers.get(e.pointerId);
   if (!f || Math.hypot(e.clientX - f.x, e.clientY - f.y) < Math.min(innerWidth, innerHeight) * .16) return;
   f.x = e.clientX; f.y = e.clientY;
-  const t = document.elementFromPoint(f.x, f.y);
-  if (t && t.closest('.balloon')) touchAt(f.x, f.y, t);
-  else { burst(f.x, f.y, 2); note(f.x); }
+  burst(f.x, f.y, 2); note(f.x);
 });
 for (const k of ['pointerup', 'pointercancel']) addEventListener(k, e => { fingers.delete(e.pointerId); if (e.pointerId === holdId) letGo(); if (k === 'pointerup') wake(e); });
 addEventListener('touchend', wake, { passive: true });
@@ -717,13 +742,11 @@ addEventListener('keydown', e => {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     touched = performance.now();
-    if (ac && opt.sound) ac.resume().catch(() => {});
-    if (began && !busy && !panel.classList.contains('on')) say2();
     return;
   }
-  hush(); fingers.clear(); letGo();
-  if (ac) ac.suspend().catch(() => {});
+  fingers.clear(); letGo(); drop();
 });
+addEventListener('pagehide', drop);
 
 /* ---------- 어른용 화면 ---------- */
 let idle = 0, began = false;   /* began: 놀이를 골라 시작했는가 */

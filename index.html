@@ -56,9 +56,8 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
 
 /* 움직임 */
 .wheel,.brush,.beacon,.flame{transform-box:fill-box;transform-origin:center}
-.drive .wheel{animation:spin .55s linear infinite}.drive.reverse .wheel{animation-direction:reverse}
-.work .brush{animation:spin .5s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
+.brush{transform-origin:50% 0}.work .brush{animation:sweep .13s linear infinite alternate}
+@keyframes sweep{from{transform:skewX(-11deg)}to{transform:skewX(11deg)}}
 .drive .beacon,.work .beacon{animation:blink .32s steps(2,jump-none) infinite}
 @keyframes blink{from{opacity:1}to{opacity:.25}}
 .flame{transform-origin:50% 100%;animation:flick .45s ease-in-out infinite alternate}
@@ -110,7 +109,7 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
 .sheet .pick button[aria-pressed="true"]{background:#d3342a;color:#fff}
 .sheet #back{background:#d3342a;color:#fff;justify-content:center}
 @media(max-height:430px){#panel{padding:8px}#card{padding:12px 18px;gap:6px}.sheet p{display:none}.modes svg{height:70px}.sheet .modes button{padding:8px 10px;font-size:21px}#intro{padding:12px 18px;gap:8px}.sheet h1{font-size:25px}#card button{min-height:44px}}
-@media(prefers-reduced-motion:reduce){.flame,.puff,.tear,.dirt,.flake,.water,.drive .wheel,.drive .beacon,.work .beacon,.work .brush,.stripe{animation:none!important}.flake{transform:translateY(var(--y))}}
+@media(prefers-reduced-motion:reduce){.flame,.puff,.tear,.dirt,.flake,.water,.drive .beacon,.work .beacon,.work .brush,.stripe{animation:none!important}.flake{transform:translateY(var(--y))}}
 </style>
 </head>
 <body>
@@ -187,7 +186,7 @@ const CARS = {
   crane: { n: '크레인', svg: '<path d="M8 74h122v24H16q-8 0-8-8z" fill="#5a6f9a"/><path d="M34 46h44q6 0 6 6v24H28V52q0-6 6-6z" fill="#4a90e2"/><g class="boom"><path class="reach" d="M50 62L182 10" stroke="#ffd968" stroke-width="10" stroke-linecap="round"/><path class="reach2" d="M50 62L182 10" stroke="#c98a12" stroke-width="2.500"/><path d="M50 62L182 10" stroke="#ffc22e" stroke-width="15" stroke-linecap="round"/><path d="M50 62L182 10" stroke="#c98a12" stroke-width="2.500"/></g><path class="cable" d="M182 10v26" stroke="#39404f" stroke-width="4"/><path class="hook" transform="translate(182 36)" d="M0 0q-9 7 0 12 9-1 7-8" fill="none" stroke="#39404f" stroke-width="5" stroke-linecap="round"/>' + cab('#6aa8f0', '#3f7fd0') + wheel(34) + wheel(78) + wheel(160) },
   dump: { n: '덤프트럭', svg: '<path d="M10 80h122v18H18q-8 0-8-8z" fill="#5d6675"/><g class="bed"><g class="cargo"><path d="M22 42q18-24 42-14 20-14 44 14z" fill="#f0d28a"/></g><path d="M4 40h120l-8 42H20z" fill="#ffc22e"/><path d="M4 40h120l-2 9H7z" fill="#ffdc7a"/><path d="M36 52l4 26M64 52v26M92 52l-4 26" stroke="#e09b1a" stroke-width="5"/><g class="mouth" opacity="0"><path d="M10 55h15l10 27H20z" fill="#6b4312"/><path class="flow" d="M16 71q8-5 15 0l4 11H20z" fill="#e8c67a"/></g><path class="gate" d="M10 55l10 27" stroke="#c07d10" stroke-width="7" stroke-linecap="round"/></g>' + cab('#ffc93c', '#e79d14') + wheel(40) + wheel(84) + wheel(160) },
   mix: { n: '레미콘', svg: '<path d="M10 80h122v18H18q-8 0-8-8z" fill="#5d6675"/><path d="M22 40L2 78h9l22-30z" fill="#97a3b3"/><g transform="rotate(-9 74 54)"><path d="M18 54q0-14 14-20 40-16 72-2 22 10 22 22t-22 22q-32 14-72-2-14-6-14-20z" fill="#f3f6fa"/><g class="stripe" fill="none" stroke="#ff6fa0" stroke-width="9"><path d="M42 31q14 22 2 46M70 26q16 28 2 57M98 30q14 24 2 49"/></g></g>' + cab('#ff8db4', '#e8608f') + wheel(40) + wheel(84) + wheel(160) },
-  sweep: { n: '청소차', svg: beacon(146, 23, '#ffb02e') + '<path d="M8 46q0-14 14-14h108v66H16q-8 0-8-8z" fill="#f3f6fa"/><path d="M8 74h122v24H16q-8 0-8-8z" fill="#28aebd"/><path d="M8 68h122v6H8z" fill="#ffd23f"/><path d="M66 38q2 12 14 14-12 2-14 14-2-12-14-14 12-2 14-14z" fill="#3cc6d2"/><path d="M98 42q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7z" fill="#8fe0e8"/>' + cab('#3cc6d2', '#28aebd') + '<path d="M166 94l16 8" stroke="#5d6675" stroke-width="7" stroke-linecap="round"/>' + wheel(40) + wheel(150) + [[96, 106, 11], [184, 103, 14]].map(([x, y, q]) => `<g class="brush"><circle cx="${x}" cy="${y}" r="${q - 1.5}" fill="none" stroke="#ff8a3d" stroke-width="5" stroke-dasharray="4 2.500"/><circle cx="${x}" cy="${y}" r="${q * .55}" fill="#ffd23f"/><path d="M${x - q * .5} ${y}h${q}" stroke="#e27a1f" stroke-width="3"/></g>`).join('') },
+  sweep: { n: '청소차', svg: beacon(146, 23, '#ffb02e') + '<path d="M8 46q0-14 14-14h108v66H16q-8 0-8-8z" fill="#f3f6fa"/><path d="M8 74h122v24H16q-8 0-8-8z" fill="#28aebd"/><path d="M8 68h122v6H8z" fill="#ffd23f"/><path d="M66 38q2 12 14 14-12 2-14 14-2-12-14-14 12-2 14-14z" fill="#3cc6d2"/><path d="M98 42q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7z" fill="#8fe0e8"/>' + cab('#3cc6d2', '#28aebd') + '<path d="M170 88h13v8" fill="none" stroke="#5d6675" stroke-width="6" stroke-linejoin="round"/>' + wheel(40) + wheel(150) + [[96, 97, 13], [183, 97, 9]].map(([x, y, q]) => `<g class="brush"><path d="M${x - q} ${y}h${q * 2}l5 20H${x - q - 5}z" fill="#ff8a3d"/><path d="M${x - q * .5} ${y + 5}l-3 15M${x} ${y + 5}v15M${x + q * .5} ${y + 5}l3 15" stroke="#ffd23f" stroke-width="2.5"/></g><path d="M${x - q - 1} ${y - 4}h${q * 2 + 2}v7H${x - q - 1}z" fill="#39404f"/>`).join('') },
   tract: { n: '트랙터', svg: '<g class="plow"><path d="M44 84L14 80" stroke="#5d6675" stroke-width="7" stroke-linecap="round"/><path d="M6 76h14q-2 22 8 38l-12 3Q2 98 6 76z" fill="#aab5c4"/><path d="M6 76h7q-3 22 7 40l-4 1Q2 98 6 76z" fill="#7d8797"/></g><path d="M148 54V26h8v28z" fill="#5d6675"/><path d="M145 22h14v7h-14z" fill="#39404f"/><path d="M96 52h78q12 0 12 13v29H96z" fill="#4fae45"/><path d="M96 78h90v16H96z" fill="#3a8a34"/><path d="M176 58h7v26h-7z" fill="#ffe07a"/><path d="M112 62h46M112 70h46" stroke="#3a8a34" stroke-width="4" stroke-linecap="round"/><path d="M48 60l6-40h48l10 40v30H48z" fill="#cfeefb" stroke="#4fae45" stroke-width="6" stroke-linejoin="round"/><path d="M44 10h68q5 0 5 5v5H39v-5q0-5 5-5z" fill="#ffd23f"/>' + peep(76, 38) + '<path d="M20 78q4-34 40-34 34 0 42 40l-10 4q-8-32-32-32-26 0-30 26z" fill="#3a8a34"/>' + wheel(60, 34, 83) + wheel(160, 20, 97) },
   ice: { n: '아이스크림 차', svg: '<g transform="translate(27.2 8.5) scale(.6)"><path d="M52 24h32L68 48z" fill="#e5a955"/><path d="M58 26l16 14M78 26L63 40" stroke="#c98842" stroke-width="2"/><circle cx="60" cy="19" r="10" fill="#ff9ec2"/><circle cx="76" cy="19" r="10" fill="#fff3d6"/><circle cx="68" cy="11" r="10" fill="#a8e0c4"/><circle cx="68" cy="1" r="4" fill="#ff5f52"/></g><path d="M8 98V38q0-8 8-8h116v68z" fill="#fff6df"/><path d="M130 98V38h26q13 0 19 13l8 18q9 3 9 14v15z" fill="#ff9ec2"/><path d="M8 84h184v14H16q-8 0-8-8z" fill="#f27fab"/><path d="M142 46h14q8 0 11 7l6 17h-31z" fill="#cfeefb"/><rect x="24" y="40" width="88" height="42" fill="#7a4a2c"/><g class="vendor"><path d="M50 82q0-10 18-10t18 10z" fill="#fff"/><circle cx="53" cy="51" r="6.5" fill="#a96b3f"/><circle cx="83" cy="51" r="6.5" fill="#a96b3f"/><circle cx="68" cy="63" r="17" fill="#c98a58"/><path d="M53 55q15-10 30 0v-8q-15-8-30 0z" fill="#fff"/><circle cx="58" cy="67" r="3" fill="#ff9a94" opacity=".7"/><circle cx="78" cy="67" r="3" fill="#ff9a94" opacity=".7"/><circle cx="62" cy="62" r="2.6" fill="#2d3448"/><circle cx="74" cy="62" r="2.6" fill="#2d3448"/><path d="M63 68q5 5 10 0" fill="none" stroke="#2d3448" stroke-width="2.2" stroke-linecap="round"/><circle cx="46" cy="79" r="5" fill="#a96b3f"/><circle cx="90" cy="79" r="5" fill="#a96b3f"/></g><path class="shut" d="M24 40h88v42H24z" fill="#a8e0c4"/><path d="M18 81h100v6H18z" fill="#e5a955"/><path d="M24 33h88l8 12H16z" fill="#fff"/><path d="M24 33h17.6l-5 12H16zM59.2 33h17.6v12H59.2zM94.4 33H112l8 12H99.4z" fill="#ff6b7a"/>' + peep(148, 57) + wheel(44) + wheel(156) },
   roller: { n: '로드롤러', svg: '<path d="M12 54h74v38H20q-8 0-8-8z" fill="#a9cf3b"/><path d="M12 76h74v16H20q-8 0-8-8z" fill="#86a827"/><path d="M22 62h26M22 69h26" stroke="#86a827" stroke-width="4" stroke-linecap="round"/><path d="M62 60l4-40h44l8 40v14H62z" fill="#cfeefb" stroke="#a9cf3b" stroke-width="6" stroke-linejoin="round"/><path d="M54 10h68q5 0 5 5v6H49v-6q0-5 5-5z" fill="#86a827"/>' + peep(83, 40) + '<path d="M60 70h72l32 14-5 11-36-9H60z" fill="#a9cf3b"/><g class="wheel"><circle cx="160" cy="87" r="30" fill="#8d98a8"/><circle cx="160" cy="87" r="23" fill="#c7d0da"/><path d="M137 87h46M160 64v46" stroke="#8d98a8" stroke-width="5"/><circle cx="160" cy="87" r="7" fill="#5d6675"/></g><path d="M118 70h22l22 14-3 8-26-8h-15z" fill="#86a827"/>' + wheel(42, 26, 91) },
@@ -330,13 +329,13 @@ const JOBS = {
       cheer(p > .36); put('lost', mix(0, -38, run), hops(lin(p, .32, .42), 1, 22) + hops(run, 2, 18) + hops(joy, 3, 16));
       put('love', 262, 112 - 6 * Math.sin(joy * Math.PI * 3), `scale(${k.toFixed(3)})`);
     } },
-  snow: { say: '눈이 많이 왔어요!', ms: 5600, sky: 2, rolls: true, stop: -14,
+  snow: { say: '눈이 많이 왔어요!', ms: 5600, sky: 2, stop: -14,
     prob: '<g class="man">' + small(332, 214, '<circle cx="332" cy="186" r="28" fill="#fff"/><circle cx="332" cy="142" r="21" fill="#fff"/><path d="M314 124h36v6h-36zM320 104h24v20h-24z" fill="#3a4868"/><circle cx="325" cy="138" r="3" fill="#2d3448"/><circle cx="339" cy="138" r="3" fill="#2d3448"/><path d="M332 143l14 4-14 3z" fill="#ff8a3d"/><path d="M314 158q18 9 36 0" fill="none" stroke="#ff5f52" stroke-width="7" stroke-linecap="round"/>', .8) + '</g><path class="drift" d="M212 212q10-20 34-14 24-18 50-4 30-14 54 2 26-6 40 16z" fill="#f4f9ff"/><g class="go"><g class="pile"><path d="M206 252q-6-44 34-46 12-40 58-30 34-22 60 12 42 6 36 64z" fill="#fff"/><path d="M206 252q-2-16 8-26 40 16 84 6 50 14 94-6 6 10 2 26z" fill="#d7e6f5"/></g></g><g class="good">' + heart(276, 100, 1.3) + heart(376, 94, 1.1) + '</g>',
     front: '' + spray('powder', 206, 224, '#fff', 5) + '<g class="flakes">' + [[-60, 0], [-10, 2.1], [40, .9], [96, 3.3], [150, 1.5], [204, 4.2], [252, .4], [306, 2.7], [350, 3.8], [410, 1.9], [450, .2]].map(([x, t]) => `<circle class="flake" cx="${x}" cy="90" r="5" fill="#fff" style="animation-delay:-${t}s;--y:${Math.round(t * 80 - 190)}px"/>`).join('') + '</g>',
     act(p) {
       /* 눈을 앞으로 밀고 가다가 두 번 멈칫한다 */
       const x = 46 * seg(p, 0, .3) + 46 * seg(p, .34, .62) + 50 * seg(p, .66, .96), push = x, go = p > 0 && p < .96 ? 1 : 0;
-      put('me', x, 0); put('pile', push, 0, about(206, 252, `rotate(${(go * Math.sin(p * 60) * .8).toFixed(2)})`));
+      roll(x); put('pile', push, 0, about(206, 252, `rotate(${(go * Math.sin(p * 60) * .8).toFixed(2)})`));
       put('powder', push, 0); fade('powder', go); fade('drift', 1 - seg(p, .3, .95)); fade('flakes', 1 - seg(p, .4, .8));
       put('man', 0, hops(lin(p, .72, 1), 2, 12)); if (p > .55) stage.dataset.sky = 0;
     } },
@@ -699,7 +698,15 @@ const wait = ms => new Promise(ok => setTimeout(ok, ms));
 /* 화면 왼쪽 밖과 오른쪽 밖을 그림 좌표로 */
 function edges() { const r = world.getBoundingClientRect(), k = r.width / 400 || 1; return [-r.left / k - 240, (innerWidth - r.left) / k + 40]; }
 /* 끝났다는 알림이 안 와도(화면이 가려진 때) 시간이 되면 넘어간다 */
-const shift = (el, from, to, ms, easing = 'linear') => { const an = el.animate([{ transform: `translate(${from}px,0px)` }, { transform: `translate(${to}px,0px)` }], { duration: calm.matches ? ms * .8 : ms, easing, fill: 'forwards' }); return Promise.race([wait(ms + 400).then(() => { if (an.playState === 'running') an.finish(); }), an.finished.catch(() => {})]); };
+const shift = (el, from, to, ms, easing = 'linear', land) => {
+  const o = { duration: calm.matches ? ms * .8 : ms, easing, fill: 'forwards' }, an = [el.animate([{ transform: `translate(${from}px,0px)` }, { transform: `translate(${to}px,0px)` }], o)];
+  /* 바퀴는 크기에 맞게 간 만큼만 구른다. land 는 도착이라 멈췄을 때 바퀴가 제자리여야 한다. 아주 작은 바퀴는 깜빡여 보이지 않게 덜 돌린다 */
+  if (!calm.matches) for (const w of el.querySelectorAll('.wheel')) {
+    const at = parseFloat((w.style.transform || '').slice(7)) || 0, d = (to - from) * 49.8 / Math.max(15, w.firstElementChild.getAttribute('r')), a = land ? at - d : at;
+    an.push(w.animate([{ transform: `rotate(${a}deg)` }, { transform: `rotate(${a + d}deg)` }], { ...o, fill: land ? 'none' : 'forwards' }));
+  }
+  return Promise.race([wait(ms + 400).then(() => { for (const x of an) if (x.playState === 'running') x.finish(); }), an[0].finished.catch(() => {})]);
+};
 const still = el => el.getAnimations().forEach(a => a.cancel());
 /* 차는 BIG 배로 키운다. 차 그림의 ax 자리(물건과 닿는 곳)가 그대로 있도록 거기를 기준으로 */
 const carG = k => `<g transform="${about(JOBS[k].ax || 50, 247, `scale(${BIG})`)} translate(0 130)"><ellipse cx="100" cy="117" rx="96" ry="6" fill="#1c2433" opacity=".25"/>${CARS[k].svg}</g>`;
@@ -714,7 +721,7 @@ function hop(el, big) {
   if (!el) return;
   el.animate(calm.matches ? [{ opacity: 1 }, { opacity: .5 }, { opacity: 1 }] : [{ transform: 'none' }, { transform: `translateY(-${big ? 16 : 8}%) rotate(-3deg)` }, { transform: 'none' }, { transform: `translateY(-${big ? 10 : 5}%) rotate(3deg)` }, { transform: 'none' }], { duration: big ? 900 : 600, easing: 'ease-in-out' });
 }
-function clearRoad() { still(hero); hero.innerHTML = ''; hero.classList.remove('drive', 'reverse'); world.classList.remove('work', 'fixed', 'cheer'); stage.classList.remove('party'); }
+function clearRoad() { still(hero); hero.innerHTML = ''; hero.classList.remove('drive'); world.classList.remove('work', 'fixed', 'cheer'); stage.classList.remove('party'); }
 
 function newJob() {
   seq++; clearRoad();
@@ -746,11 +753,11 @@ async function help() {
   const my = ++seq, j = JOBS[job], k = job, [L0, R0] = edges(), stop = j.stop || 0, live = () => my === seq;
   busy = true;
   slotOf(k).classList.add('gone');
-  hero.innerHTML = `<g class="me">${carG(k)}</g>`; hero.classList.add('drive'); hero.classList.toggle('reverse', !!j.rear); j.act(0);
+  hero.innerHTML = `<g class="me">${carG(k)}</g>`; hero.classList.add('drive'); j.act(0);
   sound(VROOM[k], true); say(200, k + '-n');
-  await shift(hero, j.rear ? R0 : L0, stop, 2000, 'cubic-bezier(.2,.6,.4,1)');
+  await shift(hero, j.rear ? R0 : L0, stop, 2000, 'cubic-bezier(.2,.6,.4,1)', true);
   if (!live()) return;
-  if (!j.rolls) hero.classList.remove('drive');
+  hero.classList.remove('drive');
   world.classList.add('work'); sound(WORK[k], true);
   await run(j.ms, p => j.act(p));
   if (!live()) return;
@@ -763,7 +770,7 @@ async function help() {
   for (let i = 0; i < 6; i++) setTimeout(() => { if (live()) firework(innerWidth * [.3, .7, .5, .22, .78, .5][i], air.clientHeight * [.36, .3, .46, .24, .44, .28][i]); }, 250 + i * 480);
   await wait(Math.max(2600, talk + 300));
   if (!live()) return;
-  hero.classList.add('drive'); hero.classList.toggle('reverse', !!j.back);
+  hero.classList.add('drive');
   /* 지게차는 뒤로 물러나고, 끌고 가거나 밀고 가는 것은 같이 떠난다 */
   const [L1, R1] = edges(), far = j.back ? L1 : R1 + 200, go = shift(hero, stop, far, 1900, 'ease-in'), tail = world.querySelector('.go');
   if (tail) tail.classList.add('drive');
